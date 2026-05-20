@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UG-Gate Interoperability Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+
+    <header class="border-b border-slate-800 bg-slate-950 p-4 sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-500 h-3 w-3 rounded-full animate-pulse"></div>
+                <h1 class="text-xl font-bold tracking-tight text-white">UG-Gate <span class="text-emerald-400 text-sm font-semibold ml-2">Platinum Layer</span></h1>
+            </div>
+            <div class="text-xs bg-slate-800 px-3 py-1.5 rounded-md text-slate-400 font-mono border border-slate-700">
+                STATUS: CORE RUNTIME OPERATIONAL
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div class="lg:col-span-2 space-y-6">
+            
+            <section class="bg-slate-950 rounded-xl p-5 border border-slate-800 shadow-xl">
+                <h2 class="text-lg font-bold text-white mb-1">Central Cross-Agency Portal Query</h2>
+                <p class="text-xs text-slate-400 mb-4">Simulates an urban portal or high-speed government workstation pulling data across unified lines.</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Citizen NIN</label>
+                        <input id="webQueryNin" type="text" value="CM99012101ABC3" class="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Land plot ID (Optional)</label>
+                        <input id="webQueryAsset" type="text" value="KLA-NKA-001" class="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <button onclick="executeWebGatewayQuery()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm px-4 py-2 rounded-md transition-colors w-full shadow-lg shadow-emerald-900/20">
+                    Execute Unified Query
+                </button>
+
+                <div id="webQueryOutputArea" class="mt-4 hidden">
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Normalized API Return Payload</label>
+                    <pre id="webQueryJsonBlock" class="bg-slate-900 border border-slate-800 p-3 rounded-md text-xs font-mono text-emerald-400 overflow-x-auto max-h-60"></pre>
+                </div>
+            </section>
+
+            <section class="bg-slate-950 rounded-xl p-5 border border-slate-800 shadow-xl">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-lg font-bold text-white">Dynamic Schema Integration Mapper</h2>
+                    <span class="bg-purple-950/60 border border-purple-800 text-purple-400 text-[10px] font-mono px-2 py-0.5 rounded">WINNER FEATURE</span>
+                </div>
+                <p class="text-xs text-slate-400 mb-4">Onboard a completely detached ministry framework live on stage. This instantly links unique column parameters into the middleware routing layout without a reboot.</p>
+                
+                <div class="space-y-4">
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-1">
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Agency Key</label>
+                            <input id="onboardName" type="text" placeholder="e.g. URSB" class="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm text-white font-bold tracking-wider uppercase focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Schema JSON Configuration Mapping</label>
+                            <input id="onboardMapping" type="text" value='{"company":"business_name", "status":"legal_status"}' class="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm text-purple-300 font-mono focus:outline-none focus:border-purple-500">
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-md space-y-3">
+                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Simulate New Upstream Record Injection</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input id="mockRecordKey" type="text" placeholder="Lookup Key (e.g., CM99012101ABC3 or KLA-NKA-001)" class="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs text-white">
+                            <input id="mockRecordData" type="text" value='{"business_name": "Mwene Tech Solutions Ltd", "legal_status": "ACTIVE_COMPLIANT"}' class="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs text-slate-300 font-mono">
+                        </div>
+                    </div>
+
+                    <button onclick="performShowcaseOnboarding()" class="bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm px-4 py-2 rounded-md transition-colors w-full shadow-lg shadow-purple-900/20">
+                        Compile Schema Mapping Rules Live
+                    </button>
+                </div>
+            </section>
+
+            <section class="bg-slate-950 rounded-xl p-5 border border-slate-800 shadow-xl">
+                <h2 class="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3">Live System Log Telemetry Stream</h2>
+                <div id="telemetryLogsContainer" class="space-y-2 font-mono text-[11px] max-h-48 overflow-y-auto pr-2"></div>
+            </section>
+        </div>
+
+        <div class="space-y-6">
+            <section class="bg-slate-950 rounded-xl p-5 border border-slate-800 shadow-xl flex flex-col items-center">
+                <h2 class="text-md font-bold text-white mb-1 self-start">Offline Channel USSD Simulator</h2>
+                <p class="text-xs text-slate-400 mb-6 self-start">Proves access to rural citizens holding a UGX 15,000 feature phone without internet.</p>
+                
+                <div class="w-64 bg-slate-800 border-4 border-slate-700 rounded-[2.5rem] p-4 shadow-2xl flex flex-col items-center relative border-b-[12px]">
+                    <div class="w-16 h-1 bg-slate-900 rounded-full mb-3"></div>
+                    
+                    <div class="w-full bg-amber-100 rounded p-3 h-48 text-slate-900 font-mono text-xs flex flex-col justify-between shadow-inner select-none border border-amber-200">
+                        <div id="ussdDisplayScreen" class="whitespace-pre-wrap leading-relaxed font-bold">Dial *284# to open the integration link...</div>
+                        <div class="border-t border-amber-300 pt-1.5 flex mt-1">
+                            <span class="text-[10px] uppercase text-slate-500 font-bold">Session Link Active</span>
+                        </div>
+                    </div>
+
+                    <div class="w-full mt-4">
+                        <input id="ussdMobileInput" type="text" placeholder="Enter Dial Code / Input Value" class="w-full bg-slate-950 border border-slate-900 rounded px-2 py-1.5 text-xs text-center font-mono text-emerald-400 focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 w-full mt-3">
+                        <button onclick="triggerMobileSend()" class="bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-800 text-white font-bold text-[11px] py-2 rounded shadow">SEND / DIAL</button>
+                        <button onclick="resetMobileSession()" class="bg-red-800 hover:bg-red-700 active:bg-red-900 text-white font-bold text-[11px] py-2 rounded shadow">DISCONNECT</button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 mt-4 text-[10px] text-slate-400 text-center w-full px-2">
+                        <div class="bg-slate-900 p-1.5 rounded-sm font-bold">1</div><div class="bg-slate-900 p-1.5 rounded-sm font-bold">2</div><div class="bg-slate-900 p-1.5 rounded-sm font-bold">3</div>
+                        <div class="bg-slate-900 p-1.5 rounded-sm font-bold">4</div><div class="bg-slate-900 p-1.5 rounded-sm font-bold">5</div><div class="bg-slate-900 p-1.5 rounded-sm font-bold">6</div>
+                        <div class="bg-slate-900 p-1.5 rounded-sm font-bold">7</div><div class="bg-slate-900 p-1.5 rounded-sm font-bold">8</div><div class="bg-slate-900 p-1.5 rounded-sm font-bold">9</div>
+                        <div class="bg-slate-900 p-1.5 rounded-sm font-bold">*</div><div class="bg-slate-900 p-1.5 rounded-sm font-bold">0</div><div class="bg-slate-900 p-1.5 rounded-sm font-bold">#</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const UGHUB_SIMULATED_IP = window.location.origin;
+        let trackingSessionId = "";
+        let consolidatedTextStream = "";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const ninInput = document.getElementById('webQueryNin');
+            if (ninInput) ninInput.value = "CM99012101ABC3";
+        });
+
+        async function executeWebGatewayQuery() {
+            const nin = document.getElementById('webQueryNin').value.trim();
+            const asset = document.getElementById('webQueryAsset').value.trim();
+            const outputArea = document.getElementById('webQueryOutputArea');
+            const preBlock = document.getElementById('webQueryJsonBlock');
+
+            outputArea.classList.remove('hidden');
+            preBlock.textContent = "Connecting to UGHub central network layer... routing request payload...";
+
+            try {
+                const response = await fetch(`${UGHUB_SIMULATED_IP}/api/v1/gateway/query`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ nin: nin, land_id: asset || null })
+                });
+
+                if (!response.ok) {
+                    const errorPayload = await response.json();
+                    throw new Error(errorPayload.detail || "Gateway query failed.");
+                }
+
+                const payload = await response.json();
+                preBlock.textContent = JSON.stringify(payload, null, 2);
+            } catch (err) {
+                preBlock.textContent = `CRITICAL GATEWAY REFUSAL:\n${err.message}`;
+            }
+            fetchTelemetryDataStream();
+        }
+
+        async function performShowcaseOnboarding() {
+            const name = document.getElementById('onboardName').value.trim();
+            const mappingRaw = document.getElementById('onboardMapping').value.trim();
+            const mockKey = document.getElementById('mockRecordKey').value.trim();
+            const mockDataRaw = document.getElementById('mockRecordData').value.trim();
+
+            if (!name || !mappingRaw) {
+                alert("Please declare the new target Ministry configuration attributes.");
+                return;
+            }
+
+            try {
+                const onboardResponse = await fetch(`${UGHUB_SIMULATED_IP}/api/v1/admin/onboard-agency`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ agency_name: name, field_mappings: JSON.parse(mappingRaw) })
+                });
+
+                if (!onboardResponse.ok) {
+                    const errorPayload = await onboardResponse.json();
+                    throw new Error(errorPayload.detail || "Schema registration failed.");
+                }
+
+                if (mockKey && mockDataRaw) {
+                    const insertResponse = await fetch(`${UGHUB_SIMULATED_IP}/api/v1/admin/insert-mock-data`, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ agency_name: name, record_key: mockKey, record_data: JSON.parse(mockDataRaw) })
+                    });
+
+                    if (!insertResponse.ok) {
+                        const errorPayload = await insertResponse.json();
+                        throw new Error(errorPayload.detail || "Mock data injection failed.");
+                    }
+                }
+
+                alert("Compilation complete! Schema mapped and target system registers bound securely.");
+                fetchTelemetryDataStream();
+            } catch (e) {
+                alert(`Validation compilation failure. Please check input format: ${e.message}`);
+            }
+        }
+
+        async function fetchTelemetryDataStream() {
+            try {
+                const res = await fetch(`${UGHUB_SIMULATED_IP}/api/v1/admin/telemetry`);
+                const telemetry = await res.json();
+                const container = document.getElementById('telemetryLogsContainer');
+                container.innerHTML = telemetry.logs.map(log => {
+                    let color = "text-slate-400";
+                    if (log.type === "SCHEMA_REGISTRATION") color = "text-purple-400 font-bold";
+                    if (log.type === "DATA_ACCELERATION") color = "text-emerald-400";
+                    if (log.type === "NIRA_DENIED") color = "text-red-400 font-bold";
+                    return `<div class="p-1.5 bg-slate-900 border border-slate-800 rounded flex justify-between">
+                        <span class="${color}">[${log.type}] ${log.details}</span>
+                        <span class="text-slate-600 text-[9px]">${log.id}</span>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                console.error("Telemetry channel stream interrupted:", e);
+            }
+        }
+
+        async function triggerMobileSend() {
+            const inputField = document.getElementById('ussdMobileInput');
+            const screen = document.getElementById('ussdDisplayScreen');
+            const currentInput = inputField.value.trim();
+
+            if (!trackingSessionId) {
+                if (currentInput === "*284#") {
+                    trackingSessionId = "SESSION_" + Math.floor(Math.random() * 90000 + 10000);
+                    consolidatedTextStream = "";
+                    inputField.value = "";
+                    submitUssdGatewayRequest(screen, "");
+                } else {
+                    screen.textContent = "Unknown shortcode dial code sequence. Dial *284# to request channel gateway integration access.";
+                    return;
+                }
+            } else {
+                if (currentInput !== "") {
+                    consolidatedTextStream = consolidatedTextStream === "" ? currentInput : `${consolidatedTextStream}*${currentInput}`;
+                    inputField.value = "";
+                    submitUssdGatewayRequest(screen, consolidatedTextStream);
+                }
+            }
+        }
+
+        async function submitUssdGatewayRequest(screenElement, textPayload) {
+            try {
+                const formData = new URLSearchParams();
+                formData.append("sessionId", trackingSessionId);
+                formData.append("serviceCode", "*284#");
+                formData.append("phoneNumber", "+256772000111");
+                formData.append("text", textPayload);
+
+                const response = await fetch(`${UGHUB_SIMULATED_IP}/api/v1/gateway/ussd`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: formData
+                });
+                const plainTextResult = await response.text();
+
+                if (plainTextResult.startsWith("END")) {
+                    screenElement.textContent = plainTextResult.substring(3).trim();
+                    trackingSessionId = "";
+                } else if (plainTextResult.startsWith("CON")) {
+                    screenElement.textContent = plainTextResult.substring(3).trim();
+                } else {
+                    screenElement.textContent = plainTextResult;
+                }
+            } catch (err) {
+                screenElement.textContent = "Network disconnection: Telecom network timeout exception.";
+            }
+            fetchTelemetryDataStream();
+        }
+
+        function resetMobileSession() {
+            trackingSessionId = "";
+            consolidatedTextStream = "";
+            document.getElementById('ussdMobileInput').value = "";
+            document.getElementById('ussdDisplayScreen').textContent = "Disconnected from network link. Dial *284# to reconnect.";
+        }
+
+        setInterval(fetchTelemetryDataStream, 3000);
+        fetchTelemetryDataStream();
+    </script>
+</body>
+</html>
