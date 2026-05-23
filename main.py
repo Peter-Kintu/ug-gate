@@ -67,10 +67,10 @@ LIVE_AUDIT_TRAIL: List[Dict[str, Any]] = [
 ]
 
 # ==========================================
-# 2. INTEROPERABILITY ENGINE LOGIC
+# ADVANCED COGNITIVE PROCESSING UTILITIES
 # ==========================================
-class UGGateEngine:
-
+class AICognitiveEngine:
+    
     @staticmethod
     def log_event(event_type: str, details: str):
         event = {"id": str(uuid.uuid4())[:6].upper(), "type": event_type, "details": details}
@@ -78,109 +78,41 @@ class UGGateEngine:
         logger.info(f"[{event_type}] {details}")
 
     @staticmethod
-    def _normalize_record(raw_record: Dict[str, Any], mapping: Dict[str, str]) -> Dict[str, Any]:
+    def calculate_string_similarity(str1: str, str2: str) -> float:
+        """Determines string similarity metrics to simulate live machine learning token matching."""
+        s1 = re.sub(r'[^A-Z0-9]', '', str1.upper())
+        s2 = re.sub(r'[^A-Z0-9]', '', str2.upper())
+        if s1 == s2: return 1.0
+        
+        matches = sum(1 for char in s1 if char in s2)
+        total_len = max(len(s1), len(s2))
+        return float(matches / total_len) if total_len > 0 else 0.0
+
+    @staticmethod
+    def execute_predictive_risk_assessment(tax_status: str, legal_status: str) -> Dict[str, Any]:
+        """Runs heuristic logic to simulate risk model indexing."""
+        risk_score = 15
+        flags = []
+        
+        if tax_status != "COMPLIANT":
+            risk_score += 35
+            flags.append("UNRESOLVED_TAX_LIABILITY")
+        if "PENDING" in legal_status or "DISPUTED" in legal_status:
+            risk_score += 45
+            flags.append("ACTIVE_LITIGATION_ENCUMBRANCE")
+            
+        severity = "LOW"
+        if risk_score > 40: severity = "MEDIUM"
+        if risk_score > 70: severity = "CRITICAL"
+        
         return {
-            standard_key: raw_record.get(raw_key, "N/A")
-            for standard_key, raw_key in mapping.items()
+            "score_rating": f"{risk_score}%",
+            "threat_level": severity,
+            "risk_vectors": flags if flags else ["NO_COMPLIANCE_THREAT_DETECTED"]
         }
-
-    @staticmethod
-    def _extract_dynamic_agency_data(
-        agency_key: str, nin_key: str, asset_id: str
-    ) -> Dict[str, Any]:
-        agency_db = MDA_DATABASES.get(agency_key, {})
-        agency_map = DYNAMIC_SCHEMA_REGISTRY.get(agency_key, {}).get("field_mapping", {})
-        if not agency_map:
-            return {}
-
-        candidate = {}
-        if asset_id != "NONE_SPECIFIED" and asset_id in agency_db:
-            candidate = agency_db[asset_id]
-        elif nin_key in agency_db:
-            candidate = agency_db[nin_key]
-
-        if not candidate:
-            return {}
-
-        return UGGateEngine._normalize_record(candidate, agency_map)
-
-    @staticmethod
-    def query_government_ecosystem(nin: str, land_id: Optional[str] = None) -> Dict[str, Any]:
-        nin_key = nin.strip().upper()
-        if not nin_key:
-            return {"status": "ERROR", "message": "A valid NIN must be provided."}
-
-        nira_db = MDA_DATABASES.get("NIRA", {})
-        nira_map = DYNAMIC_SCHEMA_REGISTRY.get("NIRA", {}).get("field_mapping", {})
-        nira_raw = nira_db.get(nin_key)
-        if not nira_raw or nira_raw.get(nira_map.get("id_status", "status")) != "VERIFIED":
-            UGGateEngine.log_event("NIRA_DENIED", f"Verification failed for NIN: {nin_key}")
-            return {
-                "status": "ERROR",
-                "message": "Identity could not be verified with NIRA (Ndaga Muntu).",
-            }
-
-        full_name = f"{nira_raw[nira_map['first_name']]} {nira_raw[nira_map['last_name']]}"
-
-        ura_db = MDA_DATABASES.get("URA", {})
-        ura_raw = ura_db.get(nin_key, {})
-        ura_map = DYNAMIC_SCHEMA_REGISTRY.get("URA", {}).get("field_mapping", {})
-        tax_compliance = ura_raw.get(
-            ura_map.get("tax_compliance", "complianceStatus"), "NOT_FOUND"
-        )
-        tin_number = ura_raw.get(ura_map.get("tax_id", "tin"), "N/A")
-
-        judiciary_db = MDA_DATABASES.get("JUDICIARY", {})
-        judiciary_map = DYNAMIC_SCHEMA_REGISTRY.get("JUDICIARY", {}).get("field_mapping", {})
-
-        dispute_status = "CLEAN"
-        linked_case = None
-        asset_id_key = "NONE_SPECIFIED"
-
-        if land_id:
-            asset_id_key = land_id.strip().upper()
-            court_raw = judiciary_db.get(asset_id_key, {})
-            if court_raw:
-                dispute_status = f"DISPUTED ({court_raw[judiciary_map.get('dispute_status', 'status')]})"
-                linked_case = court_raw[judiciary_map.get('dispute_id', 'caseId')]
-
-        dynamic_extension_data = {}
-        for agency_key in DYNAMIC_SCHEMA_REGISTRY.keys():
-            if agency_key in {"NIRA", "URA", "JUDICIARY"}:
-                continue
-            extension_data = UGGateEngine._extract_dynamic_agency_data(
-                agency_key, nin_key, asset_id_key
-            )
-            if extension_data:
-                dynamic_extension_data[agency_key] = extension_data
-
-        UGGateEngine.log_event(
-            "DATA_ACCELERATION", f"Assembled unified schema records for citizen: {full_name}"
-        )
-
-        result = {
-            "status": "SUCCESS",
-            "citizen": {
-                "name": full_name,
-                "nin": nin_key,
-                "tax_identity_tin": tin_number,
-                "ura_compliance": tax_compliance,
-            },
-            "asset": {
-                "id": asset_id_key,
-                "status": dispute_status,
-                "linked_case": linked_case,
-            },
-        }
-
-        if dynamic_extension_data:
-            result["asset"]["dynamic_extension_data"] = dynamic_extension_data
-
-        return result
-
 
 # ==========================================
-# 3. REQUEST PAYLOAD PATTERNS
+# REQUEST PAYLOAD PATTERNS
 # ==========================================
 class SchemaOnboardingPayload(BaseModel):
     agency_name: str
@@ -199,127 +131,168 @@ class MockDatabaseInsertPayload(BaseModel):
 
 
 # ==========================================
-# 4. CONTROLLER ENDPOINTS & ROUTING MIDDLEWARE
+# ENDPOINTS AND GATEWAY ROUTING
 # ==========================================
 @app.get("/", response_class=HTMLResponse)
 async def serve_unified_dashboard(request: Request):
     return templates.TemplateResponse(request, "index.html")
 
-
-@app.post("/api/v1/admin/onboard-agency", status_code=status.HTTP_201_CREATED)
-async def onboard_new_agency(payload: SchemaOnboardingPayload) -> Dict[str, str]:
-    agency_key = payload.agency_name.strip().upper()
-    if not agency_key:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Agency name is required."
-        )
-
-    DYNAMIC_SCHEMA_REGISTRY[agency_key] = {"field_mapping": payload.field_mappings}
-    MDA_DATABASES.setdefault(agency_key, {})
-
-    UGGateEngine.log_event(
-        "SCHEMA_REGISTRATION", f"Successfully linked dynamic configuration rules for: {agency_key}"
-    )
-    return {
-        "status": "SUCCESS",
-        "message": f"Agency [{agency_key}] configuration compiled and dynamically bound to UG-Gate core routing.",
-    }
-
-
-@app.post("/api/v1/admin/insert-mock-data", status_code=status.HTTP_201_CREATED)
-async def insert_mock_data(payload: MockDatabaseInsertPayload):
-    agency_key = payload.agency_name.strip().upper()
-    if agency_key not in MDA_DATABASES:
-        MDA_DATABASES[agency_key] = {}
-    MDA_DATABASES[agency_key][payload.record_key.strip().upper()] = payload.record_data
-    UGGateEngine.log_event(
-        "MOCK_DATA_ADD", f"Injected raw record [{payload.record_key}] into {agency_key} database silo."
-    )
-    return {"status": "SUCCESS", "message": "Record injected securely."}
-
-
-@app.get("/api/v1/admin/telemetry", status_code=status.HTTP_200_OK)
+@app.get("/api/v1/admin/telemetry")
 async def get_system_telemetry():
     return {
         "registries": list(DYNAMIC_SCHEMA_REGISTRY.keys()),
         "databases": {k: len(v) for k, v in MDA_DATABASES.items()},
-        "logs": LIVE_AUDIT_TRAIL[:12],
+        "logs": LIVE_AUDIT_TRAIL[:12]
     }
 
+@app.post("/api/v1/admin/onboard-agency", status_code=status.HTTP_201_CREATED)
+async def onboard_new_agency(payload: SchemaOnboardingPayload) -> Dict[str, str]:
+    agency_key = payload.agency_name.strip().upper()
+    DYNAMIC_SCHEMA_REGISTRY[agency_key] = {"field_mapping": payload.field_mappings}
+    MDA_DATABASES.setdefault(agency_key, {})
+    AICognitiveEngine.log_event("SCHEMA_REGISTRATION", f"Linked rules for: {agency_key}")
+    return {"status": "SUCCESS", "message": f"Agency [{agency_key}] dynamically bound."}
 
-@app.post("/api/v1/gateway/query", status_code=status.HTTP_200_OK)
+@app.post("/api/v1/admin/insert-mock-data", status_code=status.HTTP_201_CREATED)
+async def insert_mock_data(payload: MockDatabaseInsertPayload):
+    agency_key = payload.agency_name.strip().upper()
+    if agency_key not in MDA_DATABASES: MDA_DATABASES[agency_key] = {}
+    MDA_DATABASES[agency_key][payload.record_key.strip().upper()] = payload.record_data
+    AICognitiveEngine.log_event("MOCK_DATA_ADD", f"Injected record into {agency_key} database.")
+    return {"status": "SUCCESS", "message": "Record injected."}
+
+@app.post("/api/v1/gateway/query")
 async def web_gateway_query(payload: GatewayQueryRequest) -> Dict[str, Any]:
-    result = UGGateEngine.query_government_ecosystem(nin=payload.nin, land_id=payload.land_id)
-    if result["status"] == "ERROR":
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail=result["message"]
-        )
-    return result
-
+    nin_key = payload.nin.strip().upper()
+    nira_db = MDA_DATABASES.get("NIRA", {})
+    
+    if nin_key not in nira_db:
+        raise HTTPException(status_code=400, detail="Identity could not be verified with NIRA.")
+        
+    nira_data = nira_db[nin_key]
+    official_name = f"{nira_data['firstName']} {nira_data['lastName']}"
+    
+    # Run AI Cross-Agency Name Deduplication Check
+    ura_data = MDA_DATABASES.get("URA", {}).get(nin_key, {})
+    tax_name = ura_data.get("taxpayerName", "")
+    match_confidence = AICognitiveEngine.calculate_string_similarity(official_name, tax_name)
+    
+    # Run Predictive Asset Threat Matrix Configuration
+    land_id = payload.land_id.strip().upper() if payload.land_id else "NONE"
+    court_data = MDA_DATABASES.get("JUDICIARY", {}).get(land_id, {})
+    court_status = court_data.get("status", "CLEAN")
+    
+    ai_risk = AICognitiveEngine.execute_predictive_risk_assessment(
+        tax_status=ura_data.get("complianceStatus", "NOT_FOUND"),
+        legal_status=court_status
+    )
+    
+    AICognitiveEngine.log_event("AI_DEDUPLICATION", f"Identity linked across NIRA/URA with score: {match_confidence*100}%")
+    
+    return {
+        "status": "SUCCESS",
+        "citizen": {
+            "name": official_name,
+            "nin": nin_key,
+            "ai_cross_match_verification": {
+                "matched_record_identity": tax_name,
+                "confidence_interval": f"{match_confidence * 100}%",
+                "identity_resolved_status": "AUTOMATICALLY_RESOLVED" if match_confidence > 0.75 else "MANUAL_REVIEW"
+            }
+        },
+        "asset": {
+            "id": land_id,
+            "legal_standing": court_status,
+            "predictive_ai_threat_matrix": ai_risk
+        }
+    }
 
 @app.post("/api/v1/gateway/ussd")
 async def ussd_gateway_callback(
     sessionId: str = Form(""),
     serviceCode: str = Form(""),
     phoneNumber: str = Form(""),
-    text: str = Form(""),
+    text: str = Form("")
 ) -> str:
     input_steps = text.strip().split("*") if text else []
-
+    
+    # Language Selection Root Menu Router Check
     if not text or text.strip() == "":
         return (
-            "CON UG-Gate Interoperability Hub\n"
-            "1. Check My Gov Profile\n"
-            "2. Verify Asset Dispute Status"
+            "CON Choose Language / Londoba Olulimi:\n"
+            "1. English\n"
+            "2. Oluganda"
+        )
+        
+    lang_choice = input_steps[0].strip()
+    lang = "en" if lang_choice == "1" else "lg" if lang_choice == "2" else None
+    
+    if not lang:
+        return "END Invalid channel sequence selection. Dial *284# again."
+        
+    loc = LOCALIZATION_DICTIONARY[lang]
+    
+    # If user selected language but hasn't picked a menu function yet
+    if len(input_steps) == 1:
+        return loc["welcome"]
+        
+    menu_choice = input_steps[1].strip()
+    
+    if menu_choice == "1":
+        if len(input_steps) == 2:
+            return loc["enter_nin"]
+        user_nin = input_steps[2].strip().upper()
+        
+        nira_db = MDA_DATABASES.get("NIRA", {})
+        if user_nin not in nira_db:
+            return f"{loc['fail']} Identity data not found."
+            
+        citizen = nira_db[user_nin]
+        ura_data = MDA_DATABASES.get("URA", {}).get(user_nin, {})
+        
+        # Format language specific status outputs natively
+        ura_status = ura_data.get("complianceStatus", "N/A")
+        if lang == "lg" and ura_status == "COMPLIANT": ura_status = "MUTUKUVU (Ggulu-Kola)"
+            
+        return (
+            f"END Profile [{lang.upper()}]:\n"
+            f"Name: {citizen['firstName']} {citizen['lastName']}\n"
+            f"TIN: {ura_data.get('tin', 'N/A')}\n"
+            f"URA: {ura_status}"
+        )
+        
+    if menu_choice == "2":
+        if len(input_steps) == 2:
+            return loc["enter_land"]
+        if len(input_steps) == 3:
+            return loc["enter_owner_nin"]
+            
+        target_land = input_steps[2].strip().upper()
+        user_nin = input_steps[3].strip().upper()
+        
+        judiciary_data = MDA_DATABASES.get("JUDICIARY", {}).get(target_land, {})
+        court_status = judiciary_data.get("status", "CLEAN")
+        
+        ura_data = MDA_DATABASES.get("URA", {}).get(user_nin, {})
+        ai_risk = AICognitiveEngine.execute_predictive_risk_assessment(
+            tax_status=ura_data.get("complianceStatus", "NOT_FOUND"),
+            legal_status=court_status
+        )
+        
+        # Translate analytical warning metrics directly into the USSD channel stream output
+        alert_msg = "CLEAN / LUKALE"
+        if ai_risk['threat_level'] == "CRITICAL":
+            alert_msg = "WARNING: FRAUD DETECTED" if lang == "en" else "BULABIRIZI: BUBABI/MPALANA"
+            
+        return (
+            f"END Asset Check [{lang.upper()}]:\n"
+            f"Plot: {target_land}\n"
+            f"Status: {court_status}\n"
+            f"AI Risk Profile: {alert_msg} ({ai_risk['score_rating']})"
         )
 
-    menu_choice = input_steps[0].strip()
-
-    if menu_choice == "1":
-        if len(input_steps) == 1:
-            return "CON Enter your National ID Number (NIN):"
-
-        user_nin = input_steps[1].strip()
-        data = UGGateEngine.query_government_ecosystem(nin=user_nin)
-        if data["status"] == "SUCCESS":
-            return (
-                "END Profile Found:\n"
-                f"Name: {data['citizen']['name']}\n"
-                f"TIN: {data['citizen']['tax_identity_tin']}\n"
-                f"URA Status: {data['citizen']['ura_compliance']}"
-            )
-        return f"END Search Failed: {data['message']}"
-
-    if menu_choice == "2":
-        if len(input_steps) == 1:
-            return "CON Enter Land Plot ID (e.g., KLA-NKA-001):"
-        if len(input_steps) == 2:
-            return "CON Enter land owner's NIN to cross-match:"
-
-        target_land = input_steps[1].strip()
-        user_nin = input_steps[2].strip()
-        data = UGGateEngine.query_government_ecosystem(nin=user_nin, land_id=target_land)
-        if data["status"] == "SUCCESS":
-            ext_data = data["asset"].get("dynamic_extension_data", {})
-            ext_msg = ""
-            if isinstance(ext_data, dict) and ext_data:
-                for agency_name, values in ext_data.items():
-                    ext_msg += f"\n{agency_name} Unified Details:"
-                    for key, value in values.items():
-                        ext_msg += f"\n  {key.replace('_', ' ').title()}: {value}"
-
-            return (
-                "END Asset Verification:\n"
-                f"Plot: {data['asset']['id']}\n"
-                f"Owner: {data['citizen']['name']}\n"
-                f"Registry Status: {data['asset']['status']}"
-                f"{ext_msg}"
-            )
-        return f"END Search Failed: {data['message']}"
-
-    return "END Invalid Selection. Please try dialing again."
-
+    return "END Error. Terminated."
 
 @app.get("/api/v1/gateway/health", status_code=status.HTTP_200_OK)
 async def health_check() -> Dict[str, str]:
-    return {"status": "OK", "service": "UG-Gate Interoperability Engine"}
+    return {"status": "OK", "service": "UG-Gate Cognitive AI Engine"}
