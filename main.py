@@ -1,97 +1,69 @@
 import logging
 import uuid
+import re
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, Form, HTTPException, Request, status
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
-# Configure production-ready system telemetry logging
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("UG-Gate-Core")
+logger = logging.getLogger("UG-Gate-Cognitive-Core")
 
 app = FastAPI(
-    title="UG-Gate Interoperability Engine (Platinum Production Edition)",
-    description=(
-        "Unified, stateless API middleware bridging legacy MDA databases with digital web "
-        "and offline USSD interfaces."
-    ),
-    version="1.1.0",
+    title="UG-Gate Interoperability Engine (Cognitive AI Production Edition)",
+    description="AI-augmented stateless middleware engine optimizing cross-agency matching and offline citizen channels.",
+    version="2.0.0"
 )
 
-# Initialize templates folder context for single-deployment layout
 templates = Jinja2Templates(directory="templates")
 
 # ==========================================
-# 1. LIVE SYSTEM REGISTRIES & CORE AUDIT TRAIL
+# CENTRALIZED SOURCE DATABASES
 # ==========================================
 MDA_DATABASES: Dict[str, Dict[str, Any]] = {
     "NIRA": {
-        "CM99012101ABC3": {
-            "firstName": "Peter",
-            "lastName": "Kintu",
-            "dob": "1999-01-20",
-            "status": "VERIFIED",
-        }
+        "CM99012101ABC3": {"firstName": "Peter", "lastName": "Kintu", "dob": "1999-01-20", "status": "VERIFIED"}
     },
     "URA": {
-        "CM99012101ABC3": {
-            "tin": "1002938491",
-            "taxpayerName": "Kintu Peter",
-            "complianceStatus": "COMPLIANT",
-        }
+        # Notice the slightly mismatched name string variant to demonstrate AI matching optimization
+        "CM99012101ABC3": {"tin": "1002938491", "taxpayerName": "KINTU PETER SIMON", "complianceStatus": "COMPLIANT"}
     },
     "JUDICIARY": {
-        "KLA-NKA-001": {
-            "caseId": "CAD-2026-8832",
-            "status": "PENDING_HEARING",
-            "parties": "Kintu vs. Regulatory Board",
-        }
+        "KLA-NKA-001": {"caseId": "CAD-2026-8832", "status": "PENDING_HEARING", "parties": "Kintu vs. Regulatory Board"}
     },
     "MINISTRY_OF_LANDS": {
-        "KLA-NKA-001": {
-            "plot_reference": "KLA-NKA-001",
-            "registered_holder_nin": "CM99012101ABC3",
-            "acreage": 2.5,
-        }
-    },
+        "KLA-NKA-001": {"plot_reference": "KLA-NKA-001", "registered_holder_nin": "CM99012101ABC3", "acreage": 2.5}
+    }
 }
 
 DYNAMIC_SCHEMA_REGISTRY: Dict[str, Dict[str, Any]] = {
-    "NIRA": {
-        "field_mapping": {
-            "first_name": "firstName",
-            "last_name": "lastName",
-            "id_status": "status",
-        }
+    "NIRA": {"field_mapping": {"first_name": "firstName", "last_name": "lastName", "id_status": "status"}},
+    "URA": {"field_mapping": {"tax_id": "tin", "tax_compliance": "complianceStatus", "raw_name": "taxpayerName"}},
+    "JUDICIARY": {"field_mapping": {"dispute_id": "caseId", "dispute_status": "status"}},
+    "MINISTRY_OF_LANDS": {"field_mapping": {"reference": "plot_reference", "holder": "registered_holder_nin", "size": "acreage"}}
+}
+
+# Local multi-lingual natural language mapping engine configuration
+LOCALIZATION_DICTIONARY = {
+    "en": {
+        "welcome": "CON UG-Gate Interoperability Hub\n1. Check My Gov Profile\n2. Verify Asset Dispute Status",
+        "enter_nin": "CON Enter your National ID Number (NIN):",
+        "enter_land": "CON Enter Land Plot ID (e.g., KLA-NKA-001):",
+        "enter_owner_nin": "CON Enter land owner's NIN to cross-match:",
+        "fail": "END Search Failed: "
     },
-    "URA": {
-        "field_mapping": {
-            "tax_id": "tin",
-            "tax_compliance": "complianceStatus",
-        }
-    },
-    "JUDICIARY": {
-        "field_mapping": {
-            "dispute_id": "caseId",
-            "dispute_status": "status",
-        }
-    },
-    "MINISTRY_OF_LANDS": {
-        "field_mapping": {
-            "reference": "plot_reference",
-            "holder": "registered_holder_nin",
-            "size": "acreage",
-        }
-    },
+    "lg": { # Luganda Translation Strings
+        "welcome": "CON UG-Gate Mukutu Ogwawamu\n1. Kebera Bayirifu Yo\n2. Ongera Okukakasa Eby'ettaka",
+        "enter_nin": "CON Yingiza Enamba Yo ey'Endagamuntu (NIN):",
+        "enter_land": "CON Yingiza Enamba y'Ettaka (Plot ID):",
+        "enter_owner_nin": "CON Yingiza NIN ey'annyini ttaka okukakasa:",
+        "fail": "END Okunoonya Kugaanyi: "
+    }
 }
 
 LIVE_AUDIT_TRAIL: List[Dict[str, Any]] = [
-    {
-        "id": "SYS-INIT",
-        "type": "CORE_BOOT",
-        "details": "UG-Gate Interoperability Framework successfully deployed as single unit.",
-    }
+    {"id": "AI-INIT", "type": "COGNITIVE_BOOT", "details": "AI Deduplication Model & Translation Array linked into pipeline core."}
 ]
 
 # ==========================================
